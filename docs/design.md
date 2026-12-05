@@ -300,7 +300,8 @@ reports "not estimated" with a reason.
 - **Partition filter detection.** A heuristic, surfaced as `Estimate.likelyCause` with the
   table name (`core.partitionFilterCause`). It fires when base and head both read the same
   partitioned table, and head reads at least 10 times as many bytes and at least 1 GiB more
-  per run. The runner learns which tables are partitioned from the dry run's
+  per run. A base of 0 bytes counts (the filter pruned every partition, for example
+  yesterday's before the daily load lands), so there any jump of 1 GiB or more qualifies. The runner learns which tables are partitioned from the dry run's
   `referencedTables` and one `tables.get` per table (time or range partitioning). That
   lookup is extra detail: if it fails (no access, a wildcard table, rate limits), the
   table is left out and the estimate stands. A dry run over a view lists only the view,

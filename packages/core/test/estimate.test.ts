@@ -215,8 +215,17 @@ describe("partitionFilterCause", () => {
     expect(partitionFilterCause({ bytes: 0.1 * GiB }, { bytes: 5 * GiB })).toBeUndefined();
   });
 
-  it("never flags a side that read nothing", () => {
-    expect(partitionFilterCause(side(0), side(5 * GiB))).toBeUndefined();
+  it("flags a filter that pruned every partition (a base of 0 bytes)", () => {
+    expect(partitionFilterCause(side(0), side(PARTITION_JUMP_MIN_BYTES))).toEqual({
+      kind: "partition-filter-removed",
+      table: T,
+    });
+    expect(partitionFilterCause(side(0), side(PARTITION_JUMP_MIN_BYTES - 1))).toBeUndefined();
+    expect(partitionFilterCause(side(0, []), side(5 * GiB))).toBeUndefined();
+  });
+
+  it("never flags a side that does not exist", () => {
+    expect(partitionFilterCause({ bytes: 0 }, side(5 * GiB))).toBeUndefined();
   });
 
   it("is set on the estimate by estimateChange", async () => {

@@ -46425,7 +46425,6 @@ function dryRunFailed(side, result) {
   };
 }
 function partitionFilterCause(base, head) {
-  if (base.bytes <= 0) return void 0;
   if (head.bytes < base.bytes * PARTITION_JUMP_RATIO) return void 0;
   if (head.bytes - base.bytes < PARTITION_JUMP_MIN_BYTES) return void 0;
   const baseTables = new Set(base.partitionedTables ?? []);

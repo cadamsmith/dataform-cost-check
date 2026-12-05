@@ -59,13 +59,14 @@ function dryRunFailed(side: "base" | "head", result: DryRunError) {
 /**
  * The partition-filter heuristic (docs/design.md, "Partition filter detection"): both
  * sides read the same partitioned table, and head reads at least `PARTITION_JUMP_RATIO`
- * times as much, and at least `PARTITION_JUMP_MIN_BYTES` more. Pure.
+ * times as much, and at least `PARTITION_JUMP_MIN_BYTES` more. A base of 0 bytes counts:
+ * a filter that pruned every partition (say, yesterday's, before the daily load lands) is
+ * the clearest case. A side that does not exist lists no tables, so it never matches. Pure.
  */
 export function partitionFilterCause(
   base: DryRunBytes,
   head: DryRunBytes,
 ): LikelyCause | undefined {
-  if (base.bytes <= 0) return undefined;
   if (head.bytes < base.bytes * PARTITION_JUMP_RATIO) return undefined;
   if (head.bytes - base.bytes < PARTITION_JUMP_MIN_BYTES) return undefined;
   const baseTables = new Set(base.partitionedTables ?? []);

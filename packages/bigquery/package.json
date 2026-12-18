@@ -10,6 +10,6 @@
   },
   "dependencies": {
     "@dataform-cost-check/core": "workspace:*",
-    "google-auth-library": "^11.3.4"
+    "google-auth-library": "^11.4.0"
   }
 }
